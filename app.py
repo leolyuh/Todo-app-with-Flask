@@ -1,27 +1,27 @@
 from flask import Flask, render_template, request, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 
 app = Flask(__name__, template_folder='templates')
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test.db'
+db = SQLAlchemy(app)
 
 todos = [{"todo": "Sample todo", "done": False}]
+
+class Todo(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    content = db.Column(db.String(200), nullable=False)
+    completed = db.Column(db.Integer, default = 0)
+    date_created = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return '<Task %r>' % self.id
+
+
 
 @app.route('/')
 def index():
     return render_template('index.html', todos = todos)
-
-@app.route('/add', methods=['POST'])
-def add():
-    todo = request.form['todo']
-    todos.append({'task': todo, "done": False})
-    return redirect(url_for("index"))
-
-@app.route('/edit/<int:index>', methods=['POST'])
-def edit(index):
-    todo = todos[index]
-    if request.method == "POST":
-        todo['task'] = request.form['todo']
-        return redirect(url_for("index"))
-    else:
-        return render_template("edit.html", todo=todo, index=index)
 
 if __name__ == '__main__':
     app.run(debug=True)
