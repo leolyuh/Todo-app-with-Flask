@@ -2,3 +2,16 @@ body {
     margin: 0;
     font-family: sans-serif;
 }
+
+table {
+    border:1px solid;
+    border-spacing: 1px;
+    border-collapse: separate;
+
+}
+
+th, td {
+  padding: 10px;
+    border:1px solid;
+
+}
